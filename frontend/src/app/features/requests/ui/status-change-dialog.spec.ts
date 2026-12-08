@@ -30,6 +30,7 @@ describe('StatusChangeDialog', () => {
   const store = {
     workflow: signal(workflow),
     allowedFrom: (s: keyof typeof workflow) => [...workflow[s]],
+    isFinal: (s: keyof typeof workflow) => workflow[s].length === 0,
     workflowFailed: signal(false),
     loadWorkflow: vi.fn(),
     changeStatus: vi.fn(),
@@ -79,6 +80,15 @@ describe('StatusChangeDialog', () => {
     expect(options).toEqual(['בטיפול', 'הושלמה']);
   });
 
+  it('warns that a final status cannot be changed afterwards', async () => {
+    const fixture = await render();
+    expect(text(fixture.nativeElement)).not.toContain('סטטוס סופי');
+
+    await choose(fixture, 'הושלמה');
+
+    expect(text(fixture.nativeElement)).toContain('"הושלמה" הוא סטטוס סופי');
+  });
+
   it('closes with the updated request on success', async () => {
     const updated = { ...request, status: 'InProgress' as const, version: 11 };
     store.changeStatus.mockReturnValue(of(updated));
@@ -108,7 +118,7 @@ describe('StatusChangeDialog', () => {
     expect(api.get).toHaveBeenCalledWith(7);
     expect(store.replaceItem).toHaveBeenCalledWith(latest);
     expect(dialogRef.close).not.toHaveBeenCalled();
-    expect(text(el)).toContain('העביר את הבקשה מהסטטוס "חדשה" לסטטוס "בטיפול"');
+    expect(text(el)).toContain('העביר את הפנייה מהסטטוס "חדשה" לסטטוס "בטיפול"');
     expect(text(el)).toContain('החלה על הגרסה העדכנית');
     expect(
       [...el.querySelectorAll('mat-radio-button')].map((r) => text(r as HTMLElement).trim()),

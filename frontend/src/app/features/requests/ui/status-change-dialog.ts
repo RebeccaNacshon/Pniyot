@@ -53,6 +53,10 @@ export class StatusChangeDialog {
   protected readonly problem = signal<Problem | null>(null);
   protected readonly options = computed(() => this.store.allowedFrom(this.request().status));
   protected readonly workflowFailed = this.store.workflowFailed;
+  protected readonly targetIsFinal = computed(() => {
+    const target = this.target();
+    return !!target && this.store.isFinal(target);
+  });
 
   constructor() {
     effect(() => (this.dialogRef.disableClose = this.saving()));
@@ -95,7 +99,7 @@ export class StatusChangeDialog {
         return;
       }
       case 404:
-        this.problem.set({ kind: 'gone', message: 'הבקשה הזו כבר לא קיימת.' });
+        this.problem.set({ kind: 'gone', message: 'הפנייה הזו כבר לא קיימת.' });
         this.store.reload();
         return;
       default:
@@ -118,15 +122,15 @@ export class StatusChangeDialog {
             kind: 'conflict',
             message:
               latest.status === before.status
-                ? 'משתמש אחר עדכן את הבקשה בזמן שצפית בה. הגרסה העדכנית מוצגת למטה; בחרו שוב כדי להחיל את השינוי.'
-                : `משתמש אחר העביר את הבקשה מהסטטוס "${label(before.status)}" לסטטוס "${label(latest.status)}" בזמן שצפית בה. בדקו ובחרו שוב.`,
+                ? 'משתמש אחר עדכן את הפנייה בזמן שצפית בה. הגרסה העדכנית מוצגת למטה; בחרו שוב כדי להחיל את השינוי.'
+                : `משתמש אחר העביר את הפנייה מהסטטוס "${label(before.status)}" לסטטוס "${label(latest.status)}" בזמן שצפית בה. בדקו ובחרו שוב.`,
           });
         },
         error: (error: unknown) => {
           const e = toApiError(error);
           this.problem.set(
             e.status === 404
-              ? { kind: 'gone', message: 'הבקשה הזו כבר לא קיימת.' }
+              ? { kind: 'gone', message: 'הפנייה הזו כבר לא קיימת.' }
               : { kind: 'error', message: e.message },
           );
         },

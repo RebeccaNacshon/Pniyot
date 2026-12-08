@@ -19,7 +19,7 @@ import { MatIconModule } from '@angular/material/icon';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ErrorState {
-  readonly title = input('לא הצלחנו לטעון את הבקשות');
+  readonly title = input('לא הצלחנו לטעון את הפניות');
   readonly message = input.required<string>();
   readonly retry = output<void>();
 }

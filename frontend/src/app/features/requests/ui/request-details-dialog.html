@@ -1,15 +1,15 @@
-<h2 mat-dialog-title>בקשה {{ id }}</h2>
+<h2 mat-dialog-title>פנייה {{ id }}</h2>
 
 <mat-dialog-content>
   @if (details.isLoading() && !details.hasValue()) {
-    <mat-progress-bar mode="indeterminate" aria-label="טוען את פרטי הבקשה" />
+    <mat-progress-bar mode="indeterminate" aria-label="טוען את פרטי הפנייה" />
   } @else if (details.error(); as error) {
     <p class="error" role="alert">
-      לא הצלחנו לטעון את הבקשה: {{ errorMessage(error) }}
+      לא הצלחנו לטעון את הפנייה: {{ errorMessage(error) }}
       <button mat-button type="button" (click)="details.reload()">לנסות שוב</button>
     </p>
   } @else if (details.value(); as r) {
-    <section class="details" aria-label="פרטי הבקשה">
+    <section class="details" aria-label="פרטי הפנייה">
       <p class="title" dir="auto">{{ r.title }}</p>
       <dl>
         <dt>סטטוס</dt>
@@ -52,7 +52,7 @@
             <span class="who">{{ change.changedBy }}</span>
           </li>
         } @empty {
-          <li class="empty">עדיין אין שינויי סטטוס. הבקשה במצב שבו נוצרה.</li>
+          <li class="empty">עדיין אין שינויי סטטוס. הפנייה במצב שבו נוצרה.</li>
         }
       </ol>
     }
@@ -70,7 +70,7 @@
       } @else if (nextStatuses()) {
         אפשר להעביר ל: {{ nextStatuses() }}
       } @else {
-        הבקשה במצב {{ r.status | label }}, שהוא סופי. אי אפשר לשנות את הסטטוס שלה.
+        הפנייה במצב {{ r.status | label }}, שהוא סופי. אי אפשר לשנות את הסטטוס שלה.
       }
     </span>
   }

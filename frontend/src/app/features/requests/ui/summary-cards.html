@@ -1,7 +1,7 @@
 <section class="summary" aria-label="סיכום">
   @if (summary(); as s) {
     <article class="card total">
-      <h2>כל הבקשות</h2>
+      <h2>כל הפניות</h2>
       <p class="big">{{ s.total | number }}</p>
       <p class="as-of">
         נכון לשעה {{ s.generatedAt | date: 'HH:mm:ss' }}
@@ -68,7 +68,7 @@
             <span class="num">{{ row.openCount | number }}</span>
           </li>
         } @empty {
-          <li class="muted">אין בקשות פתוחות שמשויכות למטפל.</li>
+          <li class="muted">אין פניות פתוחות שמשויכות למטפל.</li>
         }
       </ol>
     </article>

@@ -20,11 +20,11 @@ test('when two users change the same request, the second one sees a conflict', a
 
   // Dana saves first and wins.
   await danaDialog.getByRole('button', { name: 'שינוי סטטוס' }).click();
-  await expect(dana.getByText(`בקשה ${id} הועברה לסטטוס בטיפול.`)).toBeVisible();
+  await expect(dana.getByText(`פנייה ${id} הועברה לסטטוס בטיפול.`)).toBeVisible();
 
   // Yossi still holds the old version: the server answers 409 and the dialog explains what changed.
   await yossiDialog.getByRole('button', { name: 'שינוי סטטוס' }).click();
-  await expect(yossiDialog.getByText(/משתמש אחר העביר את הבקשה/)).toBeVisible();
+  await expect(yossiDialog.getByText(/משתמש אחר העביר את הפנייה/)).toBeVisible();
 
   await danaContext.close();
   await yossiContext.close();

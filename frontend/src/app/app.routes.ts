@@ -9,7 +9,7 @@ export const routes: Routes = [
   },
   {
     path: 'requests',
-    title: 'בקשות · Pniyot',
+    title: 'פניות · Pniyot',
     canActivate: [authGuard],
     loadComponent: () => import('./features/requests/requests-page').then((m) => m.RequestsPage),
   },

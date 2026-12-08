@@ -63,6 +63,20 @@ describe('Login and token', () => {
     expect(localStorage.getItem('pniyot.session')).toBeNull();
   });
 
+  it('goes to the login page once when several calls are rejected together', () => {
+    signIn();
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate');
+
+    http.get('/api/v1/requests').subscribe({ error: () => undefined });
+    http.get('/api/v1/requests/summary').subscribe({ error: () => undefined });
+    backend.expectOne('/api/v1/requests').flush(null, { status: 401, statusText: 'Unauthorized' });
+    backend
+      .expectOne('/api/v1/requests/summary')
+      .flush(null, { status: 401, statusText: 'Unauthorized' });
+
+    expect(navigate).toHaveBeenCalledTimes(1);
+  });
+
   it('sends a signed-out user to the login page', () => {
     const result = TestBed.runInInjectionContext(() =>
       authGuard({} as ActivatedRouteSnapshot, { url: '/requests' } as RouterStateSnapshot),

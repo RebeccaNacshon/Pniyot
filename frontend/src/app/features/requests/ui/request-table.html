@@ -1,13 +1,13 @@
 <div class="table-wrap" [attr.aria-busy]="loading()">
   <div class="progress">
     @if (loading()) {
-      <mat-progress-bar mode="indeterminate" aria-label="טוען בקשות" />
+      <mat-progress-bar mode="indeterminate" aria-label="טוען פניות" />
     }
   </div>
 
   <table
     mat-table
-    aria-label="רשימת הבקשות"
+    aria-label="רשימת הפניות"
     [dataSource]="items()"
     matSort
     [matSortActive]="query().sortBy"
@@ -22,14 +22,14 @@
           [checked]="allSelected()"
           [indeterminate]="someSelected()"
           (change)="toggleAll()"
-          aria-label="בחירת כל הבקשות בעמוד"
+          aria-label="בחירת כל הפניות בעמוד"
         />
       </th>
       <td mat-cell *matCellDef="let r" (click)="$event.stopPropagation()">
         <mat-checkbox
           [checked]="selected().has(r.id)"
           (change)="toggleRow.emit(r.id)"
-          [aria-label]="'בחירת בקשה ' + r.id"
+          [aria-label]="'בחירת פנייה ' + r.id"
         />
       </td>
     </ng-container>
@@ -90,7 +90,7 @@
           type="button"
           [matMenuTriggerFor]="menu"
           [matMenuTriggerData]="{ r }"
-          [aria-label]="'פעולות לבקשה ' + r.id"
+          [aria-label]="'פעולות לפנייה ' + r.id"
         >
           <mat-icon>more_vert</mat-icon>
         </button>
@@ -130,6 +130,6 @@
     [pageSizeOptions]="pageSizes"
     showFirstLastButtons
     (page)="onPage($event)"
-    aria-label="בחירת עמוד בקשות"
+    aria-label="בחירת עמוד פניות"
   />
 </div>

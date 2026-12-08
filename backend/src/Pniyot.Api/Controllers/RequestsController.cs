@@ -57,7 +57,7 @@ public sealed class RequestsController(RequestQueryService queries, StatusChange
             StatusChangeOutcome.Updated => result.Request!,
             StatusChangeOutcome.NotFound => RequestNotFound(id),
             StatusChangeOutcome.Conflict => ProblemResult(
-                StatusCodes.Status409Conflict, "הבקשה שונתה על ידי משתמש אחר", result.Error,
+                StatusCodes.Status409Conflict, "הפנייה שונתה על ידי משתמש אחר", result.Error,
                 ("currentStatus", result.Request!.Status), ("currentVersion", result.Request.Version)),
             StatusChangeOutcome.InvalidTransition => ProblemResult(
                 StatusCodes.Status422UnprocessableEntity, "שינוי הסטטוס אינו מותר", result.Error,
@@ -73,7 +73,7 @@ public sealed class RequestsController(RequestQueryService queries, StatusChange
         await statusChanges.BulkChangeStatusAsync(command, ct);
 
     private ObjectResult RequestNotFound(int id) =>
-        ProblemResult(StatusCodes.Status404NotFound, "הבקשה לא נמצאה", $"בקשה {id} לא נמצאה.");
+        ProblemResult(StatusCodes.Status404NotFound, "הפנייה לא נמצאה", $"פנייה {id} לא נמצאה.");
 
     private ObjectResult ProblemResult(int status, string title, string? detail, params (string Key, object? Value)[] extensions)
     {

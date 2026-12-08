@@ -21,7 +21,7 @@ test('a wrong password shows an error and stays on the login page', async ({ pag
 test('the right password opens the requests, and logout ends the session', async ({ page }) => {
   await login(page, 'dana');
   await expect(page).toHaveURL(/\/requests/);
-  await expect(page.getByRole('heading', { name: 'בקשות', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'פניות', exact: true })).toBeVisible();
 
   await page.getByRole('button', { name: 'יציאה' }).click();
   await expect(page).toHaveURL(/\/login/);

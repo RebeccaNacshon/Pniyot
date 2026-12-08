@@ -28,14 +28,14 @@ export async function openFirstNewRequest(page: Page): Promise<number> {
   await expect(firstRow).toBeVisible();
   const id = Number(await firstRow.locator('td.mat-column-id').innerText());
   await firstRow.locator('td.title button').click();
-  await expect(page.getByRole('heading', { name: `בקשה ${id}` })).toBeVisible();
+  await expect(page.getByRole('heading', { name: `פנייה ${id}` })).toBeVisible();
   return id;
 }
 
 // Opens the status change dialog from the details dialog and picks a status.
 export async function chooseStatus(page: Page, id: number, statusLabel: string) {
   await page.getByRole('button', { name: 'שינוי סטטוס' }).click();
-  const dialog = page.getByRole('dialog', { name: `שינוי סטטוס של בקשה ${id}` });
+  const dialog = page.getByRole('dialog', { name: `שינוי סטטוס של פנייה ${id}` });
   await dialog.locator('mat-radio-button', { hasText: statusLabel }).locator('input').check();
   return dialog;
 }

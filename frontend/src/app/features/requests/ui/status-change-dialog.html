@@ -1,4 +1,4 @@
-<h2 mat-dialog-title>שינוי סטטוס של בקשה {{ request().id }}</h2>
+<h2 mat-dialog-title>שינוי סטטוס של פנייה {{ request().id }}</h2>
 <mat-dialog-content>
   <p class="title">{{ request().title }}</p>
   <p class="meta">
@@ -31,8 +31,17 @@
           <mat-radio-button [value]="status">{{ status | label }}</mat-radio-button>
         }
       </mat-radio-group>
+      @if (targetIsFinal()) {
+        <div class="notice warn" role="status">
+          <mat-icon aria-hidden="true">warning</mat-icon>
+          <span
+            >"{{ target()! | label }}" הוא סטטוס סופי: אחרי השמירה אי אפשר לשנות את הסטטוס של
+            הפנייה.</span
+          >
+        </div>
+      }
     } @else {
-      <p class="meta">"{{ request().status | label }}" הוא סטטוס סופי: אין לאן להעביר את הבקשה.</p>
+      <p class="meta">"{{ request().status | label }}" הוא סטטוס סופי: אין לאן להעביר את הפנייה.</p>
     }
   }
   @if (saving()) {

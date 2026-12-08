@@ -20,11 +20,11 @@ public sealed record StatusChangeResult(
     public static StatusChangeResult Updated(RequestDto request) => new(request.Id, StatusChangeOutcome.Updated, request);
 
     public static StatusChangeResult NotFound(int id) =>
-        new(id, StatusChangeOutcome.NotFound, Error: $"בקשה {id} לא נמצאה.");
+        new(id, StatusChangeOutcome.NotFound, Error: $"פנייה {id} לא נמצאה.");
 
     public static StatusChangeResult Conflict(RequestDto current) =>
         new(current.Id, StatusChangeOutcome.Conflict, current,
-            $"בקשה {current.Id} שונתה בינתיים על ידי משתמש אחר (הסטטוס כעת: {current.Status.ToHebrew()}, גרסה {current.Version}).");
+            $"פנייה {current.Id} שונתה בינתיים על ידי משתמש אחר (הסטטוס כעת: {current.Status.ToHebrew()}, גרסה {current.Version}).");
 
     public static StatusChangeResult InvalidTransition(RequestDto current, string error) =>
         new(current.Id, StatusChangeOutcome.InvalidTransition, current, error, StatusTransitions.AllowedFrom(current.Status));

@@ -36,16 +36,27 @@ public static class RequestQueryableExtensions
 
         if (query.CreatedFrom is { } from)
         {
-            requests = requests.Where(r => r.CreatedAt >= from);
+            var fromUtc = AsUtc(from);
+            requests = requests.Where(r => r.CreatedAt >= fromUtc);
         }
 
         if (query.CreatedTo is { } to)
         {
-            requests = requests.Where(r => r.CreatedAt <= to);
+            var toUtc = AsUtc(to);
+            requests = requests.Where(r => r.CreatedAt <= toUtc);
         }
 
         return requests;
     }
+
+    // Dates are stored in UTC. ASP.NET Core turns "...Z" into the server's local time,
+    // so on a server that isn't in UTC the filter would shift by the offset.
+    public static DateTime AsUtc(DateTime value) => value.Kind switch
+    {
+        DateTimeKind.Local => value.ToUniversalTime(),
+        DateTimeKind.Unspecified => DateTime.SpecifyKind(value, DateTimeKind.Utc),
+        _ => value,
+    };
 
     public static IOrderedQueryable<Request> ApplySorting(this IQueryable<Request> requests, RequestSortField field, SortDirection direction) =>
         field switch

@@ -16,11 +16,12 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { finalize } from 'rxjs';
+import { filter, finalize, of, switchMap } from 'rxjs';
 import { REQUEST_STATUSES, RequestDto, RequestStatus } from '../../api/models';
 import { toApiError } from '../../core/http/problem-details';
 import { Notifier } from '../../core/notifier';
 import { label, LabelPipe } from '../../shared/labels';
+import { ConfirmData, ConfirmDialog } from '../../shared/ui/confirm-dialog';
 import { EmptyState } from '../../shared/ui/empty-state';
 import { ErrorState } from '../../shared/ui/error-state';
 import { fromQueryParams, hasActiveFilters, toQueryParams } from './data-access/request-query';
@@ -87,9 +88,15 @@ export class RequestsPage {
       );
     });
 
+    // The selection only covers rows on screen, so a new page or filter clears it. Say so, rather than
+    // leaving the user to find out at the next bulk change.
     effect(() => {
       this.store.query();
-      untracked(() => this.clearSelection());
+      untracked(() => {
+        if (!this.selected().size) return;
+        this.clearSelection();
+        this.notifier.info('הבחירה נוקתה כי הרשימה השתנתה.');
+      });
     });
 
     this.destroyRef.onDestroy(() => this.dialog.closeAll());
@@ -129,7 +136,7 @@ export class RequestsPage {
       .afterClosed()
       .subscribe((updated) => {
         if (updated)
-          this.notifier.success(`בקשה ${updated.id} הועברה לסטטוס ${label(updated.status)}.`);
+          this.notifier.success(`פנייה ${updated.id} הועברה לסטטוס ${label(updated.status)}.`);
       });
   }
 
@@ -143,22 +150,43 @@ export class RequestsPage {
 
   protected readonly canChangeStatus = (status: RequestStatus) => this.store.canChangeFrom(status);
 
+  // Moving many requests into a final status can't be undone, so ask first. Other moves go straight through.
+  private confirmBulk(items: readonly RequestDto[], status: RequestStatus) {
+    if (!this.store.isFinal(status)) return of(true);
+
+    const movable = items.filter((i) => this.store.allowedFrom(i.status).includes(status)).length;
+    return this.dialog
+      .open<ConfirmDialog, ConfirmData, boolean>(ConfirmDialog, {
+        data: {
+          title: `להעביר ${movable} פניות לסטטוס ${label(status)}?`,
+          message: `"${label(status)}" הוא סטטוס סופי: אחרי ההעברה אי אפשר לשנות את הסטטוס של הפניות האלה.`,
+          confirmLabel: `העברה ל${label(status)}`,
+        },
+        width: '460px',
+      })
+      .afterClosed();
+  }
+
   protected applyBulk(status: RequestStatus): void {
     const items = this.selectedItems();
     if (!items.length || items.length > MAX_BULK_ITEMS || this.bulkSaving()) return;
 
-    this.bulkSaving.set(true);
-    this.store
-      .bulkChangeStatus(items, status)
+    this.confirmBulk(items, status)
       .pipe(
-        finalize(() => this.bulkSaving.set(false)),
+        filter(Boolean),
+        switchMap(() => {
+          this.bulkSaving.set(true);
+          return this.store
+            .bulkChangeStatus(items, status)
+            .pipe(finalize(() => this.bulkSaving.set(false)));
+        }),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
         next: (result) => {
           this.clearSelection();
           if (result.failed === 0) {
-            this.notifier.success(`${result.succeeded} בקשות הועברו לסטטוס ${label(status)}.`);
+            this.notifier.success(`${result.succeeded} פניות הועברו לסטטוס ${label(status)}.`);
           } else {
             this.dialog.open(BulkResultDialog, { data: result, width: '620px' });
           }
@@ -166,6 +194,11 @@ export class RequestsPage {
         error: (error: unknown) => {
           const apiError = toApiError(error);
           if (apiError.status > 0 && apiError.status < 500) this.notifier.error(apiError.message);
+          // A server error can stop the bulk change halfway, so show what was actually saved.
+          if (apiError.status >= 500) {
+            this.store.reload();
+            this.store.refreshSummary();
+          }
         },
       });
   }

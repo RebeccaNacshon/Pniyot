@@ -42,7 +42,8 @@ export class RequestDetailsDialog {
 
   protected canChangeStatus(): boolean {
     const request = this.details.value();
-    return !!request && this.store.canChangeFrom(request.status);
+    // Until the workflow is known we can't tell if the status may change.
+    return !!request && this.workflowLoaded() && this.store.canChangeFrom(request.status);
   }
 
   protected readonly workflowFailed = this.store.workflowFailed;
@@ -71,7 +72,7 @@ export class RequestDetailsDialog {
       .afterClosed()
       .subscribe((updated) => {
         if (!updated) return;
-        this.notifier.success(`בקשה ${updated.id} הועברה לסטטוס ${label(updated.status)}.`);
+        this.notifier.success(`פנייה ${updated.id} הועברה לסטטוס ${label(updated.status)}.`);
         this.details.reload();
         this.history.reload();
       });

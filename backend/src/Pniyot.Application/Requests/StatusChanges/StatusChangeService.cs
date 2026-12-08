@@ -37,16 +37,24 @@ public sealed partial class StatusChangeService(
             .ToDictionaryAsync(r => r.Id, ct);
 
         var results = new List<StatusChangeResult>(command.Items.Count);
-        foreach (var item in command.Items)
+        try
         {
-            results.Add(await ApplyAsync(item.Id, requests.GetValueOrDefault(item.Id), command.Status, item.ExpectedVersion, ct));
+            foreach (var item in command.Items)
+            {
+                results.Add(await ApplyAsync(item.Id, requests.GetValueOrDefault(item.Id), command.Status, item.ExpectedVersion, ct));
+            }
+        }
+        finally
+        {
+            // Each item is saved on its own. If an unexpected error stops the loop, the items before it
+            // are already saved, so the summary must still be refreshed.
+            if (results.Any(r => r.Outcome == StatusChangeOutcome.Updated))
+            {
+                await InvalidateSummaryAsync();
+            }
         }
 
         var succeeded = results.Count(r => r.Outcome == StatusChangeOutcome.Updated);
-        if (succeeded > 0)
-        {
-            await InvalidateSummaryAsync();
-        }
 
         LogBulkCompleted(command.Items.Count, succeeded, command.Status);
 

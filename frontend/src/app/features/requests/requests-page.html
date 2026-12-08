@@ -1,6 +1,6 @@
 <header class="page-header">
-  <h1>בקשות</h1>
-  <p>בקשות מארגונים וממעסיקים. אפשר לחפש, לסנן ולהעביר אותן בין שלבי הטיפול.</p>
+  <h1>פניות</h1>
+  <p>פניות מארגונים וממעסיקים. אפשר לחפש, לסנן ולהעביר אותן בין שלבי הטיפול.</p>
 </header>
 
 <app-summary-cards
@@ -9,7 +9,7 @@
   (refresh)="store.refreshSummary()"
 />
 
-<section class="list" aria-label="רשימת הבקשות">
+<section class="list" aria-label="רשימת הפניות">
   <app-request-filters
     [query]="store.query()"
     [searchText]="store.searchText()"
@@ -21,7 +21,7 @@
 
   <div class="list-bar" aria-live="polite">
     @if (selected().size) {
-      <div class="bulk" role="toolbar" aria-label="פעולות על כמה בקשות">
+      <div class="bulk" role="toolbar" aria-label="פעולות על כמה פניות">
         <strong>{{ selected().size }} נבחרו</strong>
         <button
           mat-flat-button
@@ -51,7 +51,7 @@
         @if (store.loading() && !store.totalCount()) {
           טוען…
         } @else {
-          {{ store.totalCount() | number }} בקשות
+          {{ store.totalCount() | number }} פניות
         }
       </span>
       <span class="hint"
@@ -64,7 +64,7 @@
     <app-error-state [message]="error.message" (retry)="store.reload()" />
   } @else if (store.isEmpty()) {
     @if (hasFilters()) {
-      <app-empty-state title="אין בקשות שמתאימות" message="נסו פחות מסננים או חיפוש קצר יותר.">
+      <app-empty-state title="אין פניות שמתאימות" message="נסו פחות מסננים או חיפוש קצר יותר.">
         <button mat-stroked-button type="button" (click)="store.clearFilters()">
           ניקוי מסננים
         </button>
@@ -72,8 +72,8 @@
     } @else {
       <app-empty-state
         icon="inbox"
-        title="עדיין אין בקשות"
-        message="בקשות חדשות מארגונים יופיעו כאן."
+        title="עדיין אין פניות"
+        message="פניות חדשות מארגונים יופיעו כאן."
       />
     }
   } @else {

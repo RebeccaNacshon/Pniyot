@@ -17,7 +17,9 @@ import { StatusChip } from '../../../shared/ui/status-chip';
       @if (failures().length) {
         <p>
           {{
-            failures().length === 1 ? 'בקשה אחת לא עודכנה' : failures().length + ' בקשות לא עודכנו'
+            failures().length === 1
+              ? 'פנייה אחת לא עודכנה'
+              : failures().length + ' פניות לא עודכנו'
           }}. כל השאר נשמרו.
         </p>
         <table class="failures">
@@ -56,7 +58,7 @@ import { StatusChip } from '../../../shared/ui/status-chip';
           </p>
         }
       } @else {
-        <p>כל הבקשות שנבחרו עודכנו.</p>
+        <p>כל הפניות שנבחרו עודכנו.</p>
       }
     </mat-dialog-content>
     <mat-dialog-actions align="end">

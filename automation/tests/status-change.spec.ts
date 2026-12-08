@@ -11,7 +11,7 @@ test('changing the status from the details adds a line to the history', async ({
   const dialog = await chooseStatus(page, id, 'בטיפול');
   await dialog.getByRole('button', { name: 'שינוי סטטוס' }).click();
 
-  await expect(page.getByText(`בקשה ${id} הועברה לסטטוס בטיפול.`)).toBeVisible();
+  await expect(page.getByText(`פנייה ${id} הועברה לסטטוס בטיפול.`)).toBeVisible();
   const history = page.locator('ol.timeline li');
   await expect(history).toHaveCount(1);
   await expect(history.first()).toContainText(USERS.dana);

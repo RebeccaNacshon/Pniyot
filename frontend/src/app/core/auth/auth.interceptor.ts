@@ -16,9 +16,12 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
   return next(authorized).pipe(
     catchError((error: unknown) => {
       // The token expired or is no longer valid: go back to the login page.
-      if (error instanceof HttpErrorResponse && error.status === 401 && token) {
+      // auth.token() is read again: when several calls fail together, only the first one logs out.
+      if (error instanceof HttpErrorResponse && error.status === 401 && token && auth.token()) {
         auth.logout();
-        router.navigate(['/login'], { queryParams: { returnUrl: router.url } });
+        if (!router.url.startsWith('/login')) {
+          router.navigate(['/login'], { queryParams: { returnUrl: router.url } });
+        }
       }
       return throwError(() => error);
     }),

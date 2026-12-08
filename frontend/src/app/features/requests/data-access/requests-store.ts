@@ -163,6 +163,12 @@ export class RequestsStore {
     this.summaryRefresh.next();
   }
 
+  // A final status has nowhere to go, so moving a request into it can't be undone.
+  isFinal(status: RequestStatus): boolean {
+    const workflow = this.workflow();
+    return !!workflow && (workflow[status] ?? []).length === 0;
+  }
+
   allowedFrom(status: RequestStatus): RequestStatus[] {
     return this.workflow()?.[status] ?? [];
   }
