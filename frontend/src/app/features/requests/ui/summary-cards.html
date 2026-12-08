@@ -1,0 +1,87 @@
+<section class="summary" aria-label="סיכום">
+  @if (summary(); as s) {
+    <article class="card total">
+      <h2>כל הבקשות</h2>
+      <p class="big">{{ s.total | number }}</p>
+      <p class="as-of">
+        נכון לשעה {{ s.generatedAt | date: 'HH:mm:ss' }}
+        <button
+          mat-icon-button
+          type="button"
+          (click)="refresh.emit()"
+          aria-label="רענון הסיכום"
+          matTooltip="רענון עכשיו"
+        >
+          <mat-icon>refresh</mat-icon>
+        </button>
+      </p>
+      <p class="cache-note">
+        <mat-icon aria-hidden="true">bolt</mat-icon>
+        הסיכום נשמר במטמון (Redis) עד דקה ומתעדכן מיד אחרי כל שינוי סטטוס.
+      </p>
+    </article>
+
+    <article class="card">
+      <h2>לפי סטטוס</h2>
+      @defer (on idle) {
+        <app-status-columns-3d [rows]="s.byStatus" (rendered)="chartShown.set(true)" />
+      } @placeholder {
+        <div class="chart-slot"></div>
+      }
+      <ul [class.legend]="chartShown()">
+        @for (row of s.byStatus; track row.status) {
+          <li>
+            <app-status-chip [value]="row.status" />
+            <span class="bar"
+              ><span [style.width.%]="s.total ? (row.count / s.total) * 100 : 0"></span
+            ></span>
+            <span class="num">{{ row.count | number }}</span>
+          </li>
+        }
+      </ul>
+    </article>
+
+    <article class="card">
+      <h2>לפי עדיפות</h2>
+      <ul>
+        @for (row of s.byPriority; track row.priority) {
+          <li>
+            <app-status-chip [value]="row.priority" />
+            <span class="bar"
+              ><span [style.width.%]="s.total ? (row.count / s.total) * 100 : 0"></span
+            ></span>
+            <span class="num">{{ row.count / (s.total || 1) | percent }}</span>
+          </li>
+        }
+      </ul>
+    </article>
+
+    <article class="card">
+      <h2>הכי הרבה עבודה פתוחה</h2>
+      <ol>
+        @for (row of s.topAssignees; track row.assignedTo) {
+          <li>
+            <span class="name">{{ row.assignedTo }}</span>
+            <span class="bar"
+              ><span [style.width.%]="topCount() ? (row.openCount / topCount()) * 100 : 0"></span
+            ></span>
+            <span class="num">{{ row.openCount | number }}</span>
+          </li>
+        } @empty {
+          <li class="muted">אין בקשות פתוחות שמשויכות למטפל.</li>
+        }
+      </ol>
+    </article>
+  } @else if (error(); as e) {
+    <article class="card wide error" role="alert">
+      <mat-icon aria-hidden="true">error</mat-icon>
+      לא הצלחנו לטעון את הסיכום: {{ e.message }}
+      <button mat-button type="button" (click)="refresh.emit()">לנסות שוב</button>
+    </article>
+  } @else {
+    <article class="card wide" aria-busy="true">
+      <h2>סיכום</h2>
+      <mat-progress-bar mode="indeterminate" aria-label="טוען את הסיכום" />
+    </article>
+  }
+</section>

@@ -1,0 +1,15 @@
+{
+  "name": "pniyot-automation",
+  "private": true,
+  "description": "End-to-end browser tests for Pniyot, run against the Docker stack",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^24.19.4",
+    "typescript": "^5.9.3"
+  }
+}

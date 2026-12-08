@@ -1,0 +1,15 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.search {
+  flex: 1 1 320px;
+}
+mat-form-field:not(.search) {
+  flex: 0 1 190px;
+}
+.dates {
+  flex-basis: 250px !important;
+}

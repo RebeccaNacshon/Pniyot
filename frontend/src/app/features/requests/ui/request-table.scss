@@ -1,0 +1,51 @@
+.table-wrap {
+  position: relative;
+  overflow-x: auto;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 16px;
+}
+.progress {
+  height: 4px;
+  position: sticky;
+  inset-inline-start: 0;
+}
+table {
+  width: 100%;
+  transition: opacity 150ms;
+}
+table.stale {
+  opacity: 0.55;
+}
+.num,
+.date {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.title {
+  max-width: 360px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.actions {
+  width: 48px;
+  text-align: end;
+}
+tr.selected {
+  background: var(--mat-sys-secondary-container);
+}
+tr.row {
+  cursor: pointer;
+}
+tr.row:hover {
+  background: var(--mat-sys-surface-container-low);
+}
+.link {
+  all: unset;
+  cursor: pointer;
+  color: var(--mat-sys-primary);
+}
+.link:hover,
+.link:focus-visible {
+  text-decoration: underline;
+}

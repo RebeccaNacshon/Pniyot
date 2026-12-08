@@ -1,0 +1,95 @@
+<header class="page-header">
+  <h1>בקשות</h1>
+  <p>בקשות מארגונים וממעסיקים. אפשר לחפש, לסנן ולהעביר אותן בין שלבי הטיפול.</p>
+</header>
+
+<app-summary-cards
+  [summary]="store.summary()"
+  [error]="store.summaryError()"
+  (refresh)="store.refreshSummary()"
+/>
+
+<section class="list" aria-label="רשימת הבקשות">
+  <app-request-filters
+    [query]="store.query()"
+    [searchText]="store.searchText()"
+    [hasFilters]="hasFilters()"
+    (searchChange)="store.searchText.set($event)"
+    (filtersChange)="store.setFilters($event)"
+    (clear)="store.clearFilters()"
+  />
+
+  <div class="list-bar" aria-live="polite">
+    @if (selected().size) {
+      <div class="bulk" role="toolbar" aria-label="פעולות על כמה בקשות">
+        <strong>{{ selected().size }} נבחרו</strong>
+        <button
+          mat-flat-button
+          type="button"
+          [matMenuTriggerFor]="bulkMenu"
+          [disabled]="bulkSaving()"
+        >
+          <mat-icon>swap_horiz</mat-icon> {{ bulkSaving() ? 'מעביר…' : 'העברה לסטטוס…' }}
+        </button>
+        <button mat-button type="button" (click)="clearSelection()">ביטול הבחירה</button>
+      </div>
+      <mat-menu #bulkMenu="matMenu">
+        @for (t of bulkTargets(); track t.status) {
+          <button
+            mat-menu-item
+            type="button"
+            [disabled]="t.movable === 0"
+            (click)="applyBulk(t.status)"
+          >
+            {{ t.status | label }}
+            <span class="muted">· {{ t.movable }} מתוך {{ selected().size }} יכולות לעבור</span>
+          </button>
+        }
+      </mat-menu>
+    } @else if (!store.error()) {
+      <span class="count">
+        @if (store.loading() && !store.totalCount()) {
+          טוען…
+        } @else {
+          {{ store.totalCount() | number }} בקשות
+        }
+      </span>
+      <span class="hint"
+        >לחיצה על שורה פותחת את הפרטים וההיסטוריה. סמנו כמה שורות כדי לשנות לכולן סטטוס.</span
+      >
+    }
+  </div>
+
+  @if (store.error(); as error) {
+    <app-error-state [message]="error.message" (retry)="store.reload()" />
+  } @else if (store.isEmpty()) {
+    @if (hasFilters()) {
+      <app-empty-state title="אין בקשות שמתאימות" message="נסו פחות מסננים או חיפוש קצר יותר.">
+        <button mat-stroked-button type="button" (click)="store.clearFilters()">
+          ניקוי מסננים
+        </button>
+      </app-empty-state>
+    } @else {
+      <app-empty-state
+        icon="inbox"
+        title="עדיין אין בקשות"
+        message="בקשות חדשות מארגונים יופיעו כאן."
+      />
+    }
+  } @else {
+    <app-request-table
+      [items]="store.items()"
+      [totalCount]="store.totalCount()"
+      [query]="store.query()"
+      [loading]="store.loading()"
+      [canChangeStatus]="canChangeStatus"
+      [selected]="selected()"
+      (toggleRow)="toggleRow($event)"
+      (togglePage)="togglePage($event)"
+      (sortChange)="store.setSort($event.sortBy, $event.sortDirection)"
+      (pageChange)="store.setPage($event.page, $event.pageSize)"
+      (changeStatus)="openStatusChange($event)"
+      (openDetails)="openDetails($event)"
+    />
+  }
+</section>

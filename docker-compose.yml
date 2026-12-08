@@ -1,0 +1,61 @@
+name: pniyot
+
+x-connection-strings: &connection-strings
+  ConnectionStrings__Pniyot: "Server=sqlserver,1433;Database=Pniyot;User Id=sa;Password=Dev_Passw0rd!;TrustServerCertificate=True"
+  ConnectionStrings__Redis: "redis:6379"
+
+services:
+  sqlserver:
+    build: backend/docker/sqlserver # SQL Server 2022 + Full-Text Search
+    image: pniyot-sqlserver-fts:2022
+    platform: linux/amd64
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "Dev_Passw0rd!"
+      MSSQL_PID: Developer
+    ports: ["1433:1433"]
+    volumes: [sqldata:/var/opt/mssql]
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -b -Q \"IF EXISTS (SELECT 1 FROM sys.databases WHERE state_desc <> 'ONLINE') RAISERROR('recovering', 16, 1)\" || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  seeder:
+    build: { context: backend, dockerfile: tools/Pniyot.Seeder/Dockerfile }
+    image: pniyot-seeder
+    command: ["--count", "100000"]
+    environment: *connection-strings
+    depends_on:
+      sqlserver: { condition: service_healthy }
+
+  api:
+    build: { context: backend, dockerfile: src/Pniyot.Api/Dockerfile }
+    image: pniyot-api
+    deploy: { replicas: 2 }
+    environment:
+      <<: *connection-strings
+      ASPNETCORE_ENVIRONMENT: Production
+      Cache__Summary__LocalExpiration: "00:00:00"
+      Jwt__SigningKey: "local-docker-only-key-change-me-0123456789"
+    depends_on:
+      seeder: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  web:
+    build: frontend
+    image: pniyot-web
+    ports: ["8080:80"]
+    depends_on: [api]
+
+volumes:
+  sqldata:

@@ -1,0 +1,26 @@
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  gap: 12px;
+  background: var(--mat-sys-surface-container);
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+.brand {
+  font: var(--mat-sys-title-large);
+}
+.spacer {
+  flex: 1;
+}
+.user {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: var(--mat-sys-label-large);
+  color: var(--mat-sys-on-surface-variant);
+}
+.content {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 24px;
+}

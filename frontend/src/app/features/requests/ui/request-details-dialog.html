@@ -1,0 +1,81 @@
+<h2 mat-dialog-title>בקשה {{ id }}</h2>
+
+<mat-dialog-content>
+  @if (details.isLoading() && !details.hasValue()) {
+    <mat-progress-bar mode="indeterminate" aria-label="טוען את פרטי הבקשה" />
+  } @else if (details.error(); as error) {
+    <p class="error" role="alert">
+      לא הצלחנו לטעון את הבקשה: {{ errorMessage(error) }}
+      <button mat-button type="button" (click)="details.reload()">לנסות שוב</button>
+    </p>
+  } @else if (details.value(); as r) {
+    <section class="details" aria-label="פרטי הבקשה">
+      <p class="title" dir="auto">{{ r.title }}</p>
+      <dl>
+        <dt>סטטוס</dt>
+        <dd><app-status-chip [value]="r.status" /></dd>
+        <dt>עדיפות</dt>
+        <dd><app-status-chip [value]="r.priority" /></dd>
+        <dt>ארגון</dt>
+        <dd>{{ r.organizationName }}</dd>
+        <dt>מטפל/ת</dt>
+        <dd>{{ r.assignedTo ?? 'לא משויך' }}</dd>
+        <dt>נוצרה</dt>
+        <dd>{{ r.createdAt | date: 'dd/MM/yyyy HH:mm' }}</dd>
+        <dt>עודכנה</dt>
+        <dd>{{ r.updatedAt | date: 'dd/MM/yyyy HH:mm' }}</dd>
+      </dl>
+      <h3>תיאור</h3>
+      <p class="description" dir="auto">{{ r.description ?? 'אין תיאור.' }}</p>
+    </section>
+  }
+
+  <section aria-labelledby="history-title">
+    <h3 id="history-title">היסטוריית סטטוסים</h3>
+    @if (history.isLoading()) {
+      <mat-progress-bar mode="indeterminate" aria-label="טוען היסטוריה" />
+    } @else if (history.error(); as error) {
+      <p class="error" role="alert">
+        לא הצלחנו לטעון את ההיסטוריה: {{ errorMessage(error) }}
+        <button mat-button type="button" (click)="history.reload()">לנסות שוב</button>
+      </p>
+    } @else {
+      <ol class="timeline">
+        @for (change of history.value(); track change.id) {
+          <li>
+            <span class="when">{{ change.changedAt | date: 'dd/MM/yyyy HH:mm' }}</span>
+            <span class="move">
+              {{ change.previousStatus | label }}
+              <mat-icon role="img" aria-label="אל">arrow_back</mat-icon>
+              {{ change.newStatus | label }}
+            </span>
+            <span class="who">{{ change.changedBy }}</span>
+          </li>
+        } @empty {
+          <li class="empty">עדיין אין שינויי סטטוס. הבקשה במצב שבו נוצרה.</li>
+        }
+      </ol>
+    }
+  </section>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  @if (details.value(); as r) {
+    <span class="next" role="status">
+      @if (workflowFailed()) {
+        לא הצלחנו לטעון את המעברים המותרים.
+        <button mat-button type="button" (click)="retryWorkflow()">לנסות שוב</button>
+      } @else if (!workflowLoaded()) {
+        טוען את המעברים המותרים…
+      } @else if (nextStatuses()) {
+        אפשר להעביר ל: {{ nextStatuses() }}
+      } @else {
+        הבקשה במצב {{ r.status | label }}, שהוא סופי. אי אפשר לשנות את הסטטוס שלה.
+      }
+    </span>
+  }
+  <button mat-button type="button" mat-dialog-close>סגירה</button>
+  <button mat-flat-button type="button" [disabled]="!canChangeStatus()" (click)="changeStatus()">
+    <mat-icon>swap_horiz</mat-icon> שינוי סטטוס
+  </button>
+</mat-dialog-actions>

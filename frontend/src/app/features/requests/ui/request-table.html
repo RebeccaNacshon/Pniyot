@@ -1,0 +1,135 @@
+<div class="table-wrap" [attr.aria-busy]="loading()">
+  <div class="progress">
+    @if (loading()) {
+      <mat-progress-bar mode="indeterminate" aria-label="טוען בקשות" />
+    }
+  </div>
+
+  <table
+    mat-table
+    aria-label="רשימת הבקשות"
+    [dataSource]="items()"
+    matSort
+    [matSortActive]="query().sortBy"
+    [matSortDirection]="sortDirection()"
+    matSortDisableClear
+    (matSortChange)="onSort($event)"
+    [class.stale]="loading()"
+  >
+    <ng-container matColumnDef="select">
+      <th mat-header-cell *matHeaderCellDef>
+        <mat-checkbox
+          [checked]="allSelected()"
+          [indeterminate]="someSelected()"
+          (change)="toggleAll()"
+          aria-label="בחירת כל הבקשות בעמוד"
+        />
+      </th>
+      <td mat-cell *matCellDef="let r" (click)="$event.stopPropagation()">
+        <mat-checkbox
+          [checked]="selected().has(r.id)"
+          (change)="toggleRow.emit(r.id)"
+          [aria-label]="'בחירת בקשה ' + r.id"
+        />
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="id">
+      <th mat-header-cell *matHeaderCellDef>#</th>
+      <td mat-cell *matCellDef="let r" class="num">{{ r.id }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="title">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header="Title">כותרת</th>
+      <td mat-cell *matCellDef="let r" class="title">
+        <button type="button" class="link" (click)="openDetails.emit(r); $event.stopPropagation()">
+          {{ r.title }}
+        </button>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="organizationName">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header="OrganizationName">ארגון</th>
+      <td mat-cell *matCellDef="let r">{{ r.organizationName }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="status">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header="Status">סטטוס</th>
+      <td mat-cell *matCellDef="let r"><app-status-chip [value]="r.status" /></td>
+    </ng-container>
+
+    <ng-container matColumnDef="priority">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header="Priority">עדיפות</th>
+      <td mat-cell *matCellDef="let r"><app-status-chip [value]="r.priority" /></td>
+    </ng-container>
+
+    <ng-container matColumnDef="assignedTo">
+      <th mat-header-cell *matHeaderCellDef>מטפל/ת</th>
+      <td mat-cell *matCellDef="let r">{{ r.assignedTo ?? '—' }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="createdAt">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header="CreatedAt">נוצרה</th>
+      <td mat-cell *matCellDef="let r" class="date">
+        {{ r.createdAt | date: 'dd/MM/yyyy HH:mm' }}
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="updatedAt">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header="UpdatedAt">עודכנה</th>
+      <td mat-cell *matCellDef="let r" class="date">
+        {{ r.updatedAt | date: 'dd/MM/yyyy HH:mm' }}
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef><span class="cdk-visually-hidden">פעולות</span></th>
+      <td mat-cell *matCellDef="let r" class="actions" (click)="$event.stopPropagation()">
+        <button
+          mat-icon-button
+          type="button"
+          [matMenuTriggerFor]="menu"
+          [matMenuTriggerData]="{ r }"
+          [aria-label]="'פעולות לבקשה ' + r.id"
+        >
+          <mat-icon>more_vert</mat-icon>
+        </button>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columns; sticky: true"></tr>
+    <tr
+      mat-row
+      *matRowDef="let r; columns: columns"
+      class="row"
+      [class.selected]="selected().has(r.id)"
+      (click)="openDetails.emit(r)"
+    ></tr>
+  </table>
+
+  <mat-menu #menu="matMenu">
+    <ng-template matMenuContent let-r="r">
+      <button
+        mat-menu-item
+        type="button"
+        (click)="changeStatus.emit(r)"
+        [disabled]="!canChangeStatus()(r.status)"
+      >
+        <mat-icon>swap_horiz</mat-icon> שינוי סטטוס
+      </button>
+      <button mat-menu-item type="button" (click)="openDetails.emit(r)">
+        <mat-icon>history</mat-icon> פרטים והיסטוריה
+      </button>
+    </ng-template>
+  </mat-menu>
+
+  <mat-paginator
+    [length]="totalCount()"
+    [pageIndex]="query().page - 1"
+    [pageSize]="query().pageSize"
+    [pageSizeOptions]="pageSizes"
+    showFirstLastButtons
+    (page)="onPage($event)"
+    aria-label="בחירת עמוד בקשות"
+  />
+</div>

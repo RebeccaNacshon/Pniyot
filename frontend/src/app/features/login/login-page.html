@@ -1,0 +1,49 @@
+<form class="card" [formGroup]="form" (ngSubmit)="submit()" aria-labelledby="login-title">
+  <mat-icon class="logo" aria-hidden="true">inbox</mat-icon>
+  <h1 id="login-title">כניסה ל-Pniyot</h1>
+
+  <mat-form-field appearance="outline">
+    <mat-label>שם משתמש</mat-label>
+    <input matInput formControlName="userName" autocomplete="username" dir="ltr" />
+    @if (form.controls.userName.hasError('required')) {
+      <mat-error>יש להזין שם משתמש.</mat-error>
+    }
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>סיסמה</mat-label>
+    <input
+      matInput
+      formControlName="password"
+      autocomplete="current-password"
+      dir="ltr"
+      [type]="showPassword() ? 'text' : 'password'"
+    />
+    <button
+      mat-icon-button
+      matSuffix
+      type="button"
+      (click)="showPassword.set(!showPassword())"
+      [attr.aria-label]="showPassword() ? 'הסתרת הסיסמה' : 'הצגת הסיסמה'"
+    >
+      <mat-icon>{{ showPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+    </button>
+    @if (form.controls.password.hasError('required')) {
+      <mat-error>יש להזין סיסמה.</mat-error>
+    }
+  </mat-form-field>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  <button mat-flat-button type="submit" [disabled]="loading()">
+    {{ loading() ? 'מתחבר…' : 'כניסה' }}
+  </button>
+
+  <p class="demo">
+    משתמשי הדגמה: <bdi dir="ltr">dana</bdi>, <bdi dir="ltr">yossi</bdi>, <bdi dir="ltr">noa</bdi>,
+    <bdi dir="ltr">avi</bdi><br />
+    סיסמה לכולם: <bdi dir="ltr">Pniyot2026!</bdi>
+  </p>
+</form>

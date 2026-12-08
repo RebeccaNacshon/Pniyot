@@ -1,0 +1,36 @@
+:host {
+  display: grid;
+  place-items: center;
+  min-height: calc(100vh - 160px);
+}
+.card {
+  display: grid;
+  gap: 8px;
+  width: min(380px, 100%);
+  padding: 32px;
+  border-radius: 16px;
+  background: var(--mat-sys-surface-container-low);
+  border: 1px solid var(--mat-sys-outline-variant);
+}
+.logo {
+  justify-self: center;
+  font-size: 40px;
+  width: 40px;
+  height: 40px;
+  color: var(--mat-sys-primary);
+}
+h1 {
+  margin: 0 0 16px;
+  text-align: center;
+  font: var(--mat-sys-headline-small);
+}
+.error {
+  margin: 0 0 8px;
+  color: var(--mat-sys-error);
+}
+.demo {
+  margin: 16px 0 0;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-small);
+}

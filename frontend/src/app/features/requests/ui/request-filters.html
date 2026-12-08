@@ -1,0 +1,93 @@
+<div class="filters" role="search">
+  <mat-form-field class="search" subscriptSizing="dynamic">
+    <mat-label>חיפוש בכותרת או בשם הארגון</mat-label>
+    <mat-icon matPrefix>search</mat-icon>
+    <input
+      matInput
+      type="search"
+      maxlength="100"
+      [value]="searchText()"
+      (input)="searchChange.emit(text($event))"
+    />
+    @if (searchText()) {
+      <button
+        matSuffix
+        mat-icon-button
+        type="button"
+        aria-label="ניקוי החיפוש"
+        (click)="searchChange.emit('')"
+      >
+        <mat-icon>close</mat-icon>
+      </button>
+    }
+  </mat-form-field>
+
+  <mat-form-field subscriptSizing="dynamic">
+    <mat-label>סטטוס</mat-label>
+    <mat-select multiple [value]="query().status" (selectionChange)="setStatus($event.value)">
+      @for (s of statuses; track s) {
+        <mat-option [value]="s">{{ s | label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field subscriptSizing="dynamic">
+    <mat-label>עדיפות</mat-label>
+    <mat-select multiple [value]="query().priority" (selectionChange)="setPriority($event.value)">
+      @for (p of priorities; track p) {
+        <mat-option [value]="p">{{ p | label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field subscriptSizing="dynamic">
+    <mat-label>שם הארגון מתחיל ב...</mat-label>
+    <input
+      #org
+      matInput
+      maxlength="200"
+      [value]="query().organizationName"
+      (keydown.enter)="setText('organizationName', org.value)"
+      (blur)="setText('organizationName', org.value)"
+    />
+  </mat-form-field>
+
+  <mat-form-field subscriptSizing="dynamic">
+    <mat-label>מטפל/ת</mat-label>
+    <input
+      #assignee
+      matInput
+      maxlength="100"
+      [value]="query().assignedTo"
+      (keydown.enter)="setText('assignedTo', assignee.value)"
+      (blur)="setText('assignedTo', assignee.value)"
+    />
+  </mat-form-field>
+
+  <mat-form-field subscriptSizing="dynamic" class="dates">
+    <mat-label>נוצרה בין התאריכים</mat-label>
+    <mat-date-range-input [formGroup]="range" [rangePicker]="picker">
+      <input matStartDate formControlName="start" placeholder="מתאריך" />
+      <input matEndDate formControlName="end" placeholder="עד תאריך" (dateChange)="applyRange()" />
+    </mat-date-range-input>
+    @if (query().createdFrom) {
+      <button
+        matSuffix
+        mat-icon-button
+        type="button"
+        aria-label="ניקוי התאריכים"
+        (click)="clearRange()"
+      >
+        <mat-icon>close</mat-icon>
+      </button>
+    }
+    <mat-datepicker-toggle matIconSuffix [for]="picker" />
+    <mat-date-range-picker #picker />
+  </mat-form-field>
+
+  @if (hasFilters()) {
+    <button mat-button type="button" (click)="clear.emit()">
+      <mat-icon>filter_alt_off</mat-icon> ניקוי מסננים
+    </button>
+  }
+</div>

@@ -1,0 +1,13 @@
+bin/
+obj/
+.vs/
+.idea/
+*.user
+TestResults/
+node_modules/
+dist/
+.angular/
+.DS_Store
+
+# Python
+__pycache__/

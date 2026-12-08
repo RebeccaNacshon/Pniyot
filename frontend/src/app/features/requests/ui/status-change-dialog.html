@@ -1,0 +1,51 @@
+<h2 mat-dialog-title>שינוי סטטוס של בקשה {{ request().id }}</h2>
+<mat-dialog-content>
+  <p class="title">{{ request().title }}</p>
+  <p class="meta">
+    {{ request().organizationName }} · כעת <app-status-chip [value]="request().status" /> · עודכנה
+    {{ request().updatedAt | date: 'dd/MM/yyyy HH:mm:ss' }}
+  </p>
+
+  @if (problem(); as p) {
+    <div class="notice" [class.warn]="p.kind === 'conflict'" role="alert">
+      <mat-icon aria-hidden="true">{{ p.kind === 'conflict' ? 'sync_problem' : 'error' }}</mat-icon>
+      <span>{{ p.message }}</span>
+    </div>
+  }
+
+  @if (problem()?.kind !== 'gone') {
+    @if (workflowFailed()) {
+      <div class="notice" role="alert">
+        <mat-icon aria-hidden="true">error</mat-icon>
+        <span>לא הצלחנו לטעון את זרימת העבודה, ולכן לא ידוע לאילו סטטוסים מותר לעבור.</span>
+        <button mat-button type="button" (click)="retryWorkflow()">לנסות שוב</button>
+      </div>
+    } @else if (options().length) {
+      <mat-radio-group
+        class="options"
+        aria-label="הסטטוס החדש"
+        [value]="target()"
+        (change)="target.set($event.value)"
+      >
+        @for (status of options(); track status) {
+          <mat-radio-button [value]="status">{{ status | label }}</mat-radio-button>
+        }
+      </mat-radio-group>
+    } @else {
+      <p class="meta">"{{ request().status | label }}" הוא סטטוס סופי: אין לאן להעביר את הבקשה.</p>
+    }
+  }
+  @if (saving()) {
+    <mat-progress-bar mode="indeterminate" aria-label="שומר" />
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close [disabled]="saving()">
+    {{ problem()?.kind === 'gone' ? 'סגירה' : 'ביטול' }}
+  </button>
+  @if (problem()?.kind !== 'gone') {
+    <button mat-flat-button type="button" [disabled]="!target() || saving()" (click)="save()">
+      {{ problem()?.kind === 'conflict' ? 'החלה על הגרסה העדכנית' : 'שינוי סטטוס' }}
+    </button>
+  }
+</mat-dialog-actions>

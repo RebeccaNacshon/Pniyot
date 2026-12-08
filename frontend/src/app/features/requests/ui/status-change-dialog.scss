@@ -1,0 +1,29 @@
+.title {
+  margin: 0 0 4px;
+  font: var(--mat-sys-title-medium);
+  color: var(--mat-sys-on-surface);
+}
+.meta {
+  margin: 0 0 16px;
+  color: var(--mat-sys-on-surface-variant);
+}
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.notice {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 12px;
+  margin-bottom: 16px;
+  border-radius: 12px;
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+}
+.notice.warn {
+  background: #fff3e0;
+  color: #5d3a00;
+}
