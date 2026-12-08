@@ -1,18 +1,23 @@
+# Version-update pull requests are paused (limit 0). Raise the limit to turn them back on.
 version: 2
 updates:
   - package-ecosystem: nuget
     directory: /backend
     schedule: { interval: weekly }
+    open-pull-requests-limit: 0
     groups:
       microsoft: { patterns: ["Microsoft.*", "System.*"] }
   - package-ecosystem: npm
     directory: /frontend
     schedule: { interval: weekly }
+    open-pull-requests-limit: 0
     groups:
       angular: { patterns: ["@angular/*", "@angular-devkit/*"] }
   - package-ecosystem: npm
     directory: /automation
     schedule: { interval: weekly }
+    open-pull-requests-limit: 0
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }
+    open-pull-requests-limit: 0
