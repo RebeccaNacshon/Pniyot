@@ -28,7 +28,7 @@ const workflow = {
 
 describe('StatusChangeDialog', () => {
   const store = {
-    workflow: signal(workflow),
+    workflow: signal<typeof workflow | null>(workflow),
     allowedFrom: (s: keyof typeof workflow) => [...workflow[s]],
     isFinal: (s: keyof typeof workflow) => workflow[s].length === 0,
     workflowFailed: signal(false),
@@ -78,6 +78,18 @@ describe('StatusChangeDialog', () => {
       ...(fixture.nativeElement as HTMLElement).querySelectorAll('mat-radio-button'),
     ].map((r) => text(r as HTMLElement).trim());
     expect(options).toEqual(['בטיפול', 'הושלמה']);
+  });
+
+  it('says the transitions are loading instead of calling the status final', async () => {
+    store.workflow.set(null);
+    try {
+      const fixture = await render();
+      const content = text(fixture.nativeElement as HTMLElement);
+      expect(content).toContain('טוען את המעברים המותרים');
+      expect(content).not.toContain('סופי');
+    } finally {
+      store.workflow.set(workflow);
+    }
   });
 
   it('warns that a final status cannot be changed afterwards', async () => {

@@ -20,6 +20,8 @@
         <span>לא הצלחנו לטעון את זרימת העבודה, ולכן לא ידוע לאילו סטטוסים מותר לעבור.</span>
         <button mat-button type="button" (click)="retryWorkflow()">לנסות שוב</button>
       </div>
+    } @else if (!workflowLoaded()) {
+      <p class="meta" role="status">טוען את המעברים המותרים…</p>
     } @else if (options().length) {
       <mat-radio-group
         class="options"

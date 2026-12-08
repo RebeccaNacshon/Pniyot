@@ -53,6 +53,7 @@ export class StatusChangeDialog {
   protected readonly problem = signal<Problem | null>(null);
   protected readonly options = computed(() => this.store.allowedFrom(this.request().status));
   protected readonly workflowFailed = this.store.workflowFailed;
+  protected readonly workflowLoaded = computed(() => this.store.workflow() !== null);
   protected readonly targetIsFinal = computed(() => {
     const target = this.target();
     return !!target && this.store.isFinal(target);
