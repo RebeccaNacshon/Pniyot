@@ -194,8 +194,9 @@ export class RequestsPage {
         error: (error: unknown) => {
           const apiError = toApiError(error);
           if (apiError.status > 0 && apiError.status < 500) this.notifier.error(apiError.message);
-          // A server error can stop the bulk change halfway, so show what was actually saved.
-          if (apiError.status >= 500) {
+          // A server error or a lost connection can stop the bulk change halfway, even though some items were
+          // already saved. Reload, so the next attempt doesn't run into version conflicts.
+          if (apiError.status === 0 || apiError.status >= 500) {
             this.store.reload();
             this.store.refreshSummary();
           }

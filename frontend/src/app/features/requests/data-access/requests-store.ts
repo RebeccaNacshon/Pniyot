@@ -126,7 +126,9 @@ export class RequestsStore {
   }
 
   canChangeFrom(status: RequestStatus): boolean {
-    return !this.workflow() || this.allowedFrom(status).length > 0;
+    // While the workflow is loading we can't tell, so the action stays off. If it failed to load, the dialog
+    // explains that and offers a retry, so the action stays on.
+    return this.workflow() ? this.allowedFrom(status).length > 0 : this.workflowFailed();
   }
 
   setFilters(

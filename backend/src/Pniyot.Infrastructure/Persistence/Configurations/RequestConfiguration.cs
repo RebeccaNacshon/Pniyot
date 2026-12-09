@@ -6,12 +6,16 @@ namespace Pniyot.Infrastructure.Persistence.Configurations;
 
 internal sealed class RequestConfiguration : IEntityTypeConfiguration<Request>
 {
+    private static string RangeOf(string column, IEnumerable<int> values) =>
+        $"[{column}] BETWEEN {values.Min()} AND {values.Max()}";
+
     public void Configure(EntityTypeBuilder<Request> builder)
     {
         builder.ToTable("Requests", t =>
         {
-            t.HasCheckConstraint("CK_Requests_Status", "[Status] BETWEEN 1 AND 4");
-            t.HasCheckConstraint("CK_Requests_Priority", "[Priority] BETWEEN 1 AND 3");
+            // Built from the enums, so adding a value cannot leave the constraint behind.
+            t.HasCheckConstraint("CK_Requests_Status", RangeOf("Status", Enum.GetValues<RequestStatus>().Select(v => (int)v)));
+            t.HasCheckConstraint("CK_Requests_Priority", RangeOf("Priority", Enum.GetValues<RequestPriority>().Select(v => (int)v)));
         });
 
         builder.HasKey(r => r.Id);

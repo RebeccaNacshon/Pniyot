@@ -19,23 +19,34 @@ builder.Services
 
 var app = builder.Build();
 
-app.Use((context, next) =>
+app.UseForwardedHeaders();
+
+// Shows which instance answered, to demonstrate the load balancing. Turn it off outside a demo.
+if (app.Configuration.GetValue("Diagnostics:InstanceHeader", true))
 {
-    context.Response.Headers["X-Instance"] = Environment.MachineName;
-    return next(context);
-});
+    app.Use((context, next) =>
+    {
+        context.Response.Headers["X-Instance"] = Environment.MachineName;
+        return next(context);
+    });
+}
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseSerilogRequestLogging();
 app.UseCors(ApiServiceCollectionExtensions.ClientCorsPolicy);
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapOpenApi();
-app.MapScalarApiReference(options => options
-    .WithTitle("Pniyot API")
-    .AddPreferredSecuritySchemes(BearerSecuritySchemeTransformer.SchemeName));
+// The API documentation is part of the delivery, so it is on by default. A real deployment can turn it off.
+if (app.Configuration.GetValue("Docs:Enabled", true))
+{
+    app.MapOpenApi();
+    app.MapScalarApiReference(options => options
+        .WithTitle("Pniyot API")
+        .AddPreferredSecuritySchemes(BearerSecuritySchemeTransformer.SchemeName));
+}
 
 app.MapControllers();
 

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Pniyot.Application.Auth;
 
 namespace Pniyot.Api.Controllers;
@@ -8,9 +9,11 @@ namespace Pniyot.Api.Controllers;
 public sealed class AuthController(AuthService auth) : ControllerBase
 {
     [HttpPost("login")]
+    [EnableRateLimiting(LoginRateLimitOptions.PolicyName)]
     [ProducesResponseType<LoginResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests, "application/problem+json")]
     public async Task<ActionResult<LoginResponse>> Login(LoginCommand command, CancellationToken ct)
     {
         var response = await auth.LoginAsync(command, ct);

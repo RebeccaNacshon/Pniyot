@@ -30,6 +30,33 @@ public sealed class AuthTests(ApiFixture fixture)
     }
 
     [Fact]
+    public async Task Too_many_login_attempts_from_one_address_are_rejected_with_429()
+    {
+        using var limited = fixture.WithWebHostBuilder(b => b.UseSetting("RateLimiting:Login:PermitLimit", "3"));
+        var client = limited.CreateClient();
+        var attempt = new LoginCommand("dana", "not-the-password");
+
+        for (var i = 0; i < 3; i++)
+        {
+            Assert.Equal(HttpStatusCode.Unauthorized, (await client.PostAsJsonAsync("/api/v1/auth/login", attempt)).StatusCode);
+        }
+
+        var blocked = await client.PostAsJsonAsync("/api/v1/auth/login", attempt);
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, blocked.StatusCode);
+        Assert.True(blocked.Headers.Contains("Retry-After"));
+    }
+
+    [Fact]
+    public async Task An_enormous_password_is_rejected_before_it_is_hashed()
+    {
+        var response = await fixture.CreateClient().PostAsJsonAsync(
+            "/api/v1/auth/login", new LoginCommand("dana", new string('x', LoginCommandValidator.MaxPasswordLength + 1)));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Signed_in_user_is_recorded_in_the_history()
     {
         var client = fixture.CreateClient();

@@ -44,6 +44,7 @@ public static class ApiServiceCollectionExtensions
             }
         });
         services.AddExceptionHandler<GlobalExceptionHandler>();
+        services.AddLoginRateLimit(configuration);
 
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUser, ClaimsCurrentUser>();
@@ -91,6 +92,7 @@ public static class ApiServiceCollectionExtensions
         [StatusCodes.Status400BadRequest] = "הבקשה אינה תקינה.",
         [StatusCodes.Status401Unauthorized] = "נדרשת התחברות.",
         [StatusCodes.Status404NotFound] = "המשאב לא נמצא.",
+        [StatusCodes.Status429TooManyRequests] = "יותר מדי בקשות.",
         [StatusCodes.Status405MethodNotAllowed] = "הפעולה אינה נתמכת בכתובת זו.",
         [StatusCodes.Status415UnsupportedMediaType] = "סוג התוכן אינו נתמך. שלחו JSON.",
         [StatusCodes.Status500InternalServerError] = "אירעה שגיאה לא צפויה",

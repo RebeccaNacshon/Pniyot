@@ -11,7 +11,7 @@ public sealed class SummaryCacheTests
 {
     private readonly HybridRequestSummaryCache _cache = new(
         new ServiceCollection().AddHybridCache().Services.BuildServiceProvider().GetRequiredService<HybridCache>(),
-        Options.Create(new RequestSummaryCacheOptions()),
+        Options.Create(new RequestSummaryCacheOptions { LocalExpiration = TimeSpan.FromSeconds(10) }),
         NullLogger<HybridRequestSummaryCache>.Instance);
 
     [Fact]

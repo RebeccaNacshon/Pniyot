@@ -53,6 +53,16 @@ describe('Login and token', () => {
     call.flush([]);
   });
 
+  it('does not send the token to another address', () => {
+    signIn();
+
+    http.get('https://fonts.example.com/font.css').subscribe();
+    const call = backend.expectOne('https://fonts.example.com/font.css');
+
+    expect(call.request.headers.has('Authorization')).toBe(false);
+    call.flush('');
+  });
+
   it('signs out when the server rejects the token', () => {
     signIn();
 

@@ -13,7 +13,7 @@ services:
       ACCEPT_EULA: "Y"
       MSSQL_SA_PASSWORD: "Dev_Passw0rd!"
       MSSQL_PID: Developer
-    ports: ["1433:1433"]
+    ports: ["127.0.0.1:1433:1433"] # this computer only: the sa password is public
     volumes: [sqldata:/var/opt/mssql]
     healthcheck:
       test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -b -Q \"IF EXISTS (SELECT 1 FROM sys.databases WHERE state_desc <> 'ONLINE') RAISERROR('recovering', 16, 1)\" || exit 1"]
@@ -24,7 +24,7 @@ services:
 
   redis:
     image: redis:7-alpine
-    ports: ["6379:6379"]
+    ports: ["127.0.0.1:6379:6379"] # this computer only: Redis has no password here
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -33,7 +33,7 @@ services:
   seeder:
     build: { context: backend, dockerfile: tools/Pniyot.Seeder/Dockerfile }
     image: pniyot-seeder
-    command: ["--count", "100000"]
+    command: ["--count", "100000", "--allow-demo-data"]
     environment: *connection-strings
     depends_on:
       sqlserver: { condition: service_healthy }
@@ -46,6 +46,8 @@ services:
       <<: *connection-strings
       ASPNETCORE_ENVIRONMENT: Production
       Cache__Summary__LocalExpiration: "00:00:00"
+      # The automated tests and the load script sign in many times from one address. The default is 10 a minute.
+      RateLimiting__Login__PermitLimit: "200"
       Jwt__SigningKey: "local-docker-only-key-change-me-0123456789"
     depends_on:
       seeder: { condition: service_completed_successfully }

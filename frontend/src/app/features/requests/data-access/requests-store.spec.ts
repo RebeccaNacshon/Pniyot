@@ -127,4 +127,15 @@ describe('RequestsStore', () => {
     store.setFilters({ status: ['Waiting'] });
     expect(store.query().page).toBe(1);
   });
+
+  it('offers a status change only when the workflow allows it, and not while it is still loading', () => {
+    expect(store.canChangeFrom('New')).toBe(true);
+    expect(store.canChangeFrom('InProgress')).toBe(false);
+
+    store.workflow.set(null);
+    expect(store.canChangeFrom('New')).toBe(false);
+
+    store.workflowFailed.set(true);
+    expect(store.canChangeFrom('New')).toBe(true);
+  });
 });

@@ -6,5 +6,7 @@ public sealed class RequestSummaryCacheOptions
 
     public TimeSpan Expiration { get; init; } = TimeSpan.FromMinutes(1);
 
-    public TimeSpan LocalExpiration { get; init; } = TimeSpan.FromSeconds(10);
+    // Off by default. A copy in each instance's memory is not cleared when another instance invalidates Redis,
+    // so with several instances it would serve old numbers. Turn it on only for a single instance.
+    public TimeSpan LocalExpiration { get; init; } = TimeSpan.Zero;
 }

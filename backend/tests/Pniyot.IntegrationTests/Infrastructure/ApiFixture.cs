@@ -49,6 +49,10 @@ public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("ConnectionStrings:Pniyot", _connectionString);
         builder.UseSetting("ConnectionStrings:Redis", "");
         builder.UseSetting("Search:Mode", "FullText");
+        // One instance and no Redis, so the in-memory copy is the only cache and is safe to use.
+        builder.UseSetting("Cache:Summary:LocalExpiration", "00:00:10");
+        // Tests sign in many times from the same address.
+        builder.UseSetting("RateLimiting:Login:PermitLimit", "1000");
         builder.UseSetting("Jwt:SigningKey", "integration-tests-only-key-0123456789abcdef");
     }
 
